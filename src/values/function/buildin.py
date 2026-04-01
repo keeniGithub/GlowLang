@@ -167,47 +167,27 @@ class BuiltInFunction(BaseFunction):
       return RTResult().success(Number(len(list_.elements)))
   execute_len.arg_names = ["list"]
 
-  def execute_run(self, exec_ctx):
-    fn = exec_ctx.symbol_table.get("fn")
+  def execute_eval(self, exec_ctx):
+    code = exec_ctx.symbol_table.get("code")
 
-    if not isinstance(fn, String):
+    if not isinstance(code, String):
       return RTResult().failure(RTError(
         self.pos_start, self.pos_end,
-        "Second argument must be string",
+        "Argument must be string",
         exec_ctx
       ))
 
-    fn = fn.value
+    code = code.value
 
-    try:
-      with open(fn, "r") as f:
-        script = f.read()
-        filename, file_extension = os.path.splitext(fn)
-
-        if file_extension not in FILE_FORMAT:
-          return RTResult().failure(RTError(
-            self.pos_start, self.pos_end,
-            f"Invalid file format (not .gl or .glang or .glow)" +
-            error.as_string(),
-            exec_ctx
-          ))
-
-    except Exception as e:
-      return RTResult().failure(RTError(
-        self.pos_start, self.pos_end,
-        f"Failed to load script \"{fn}\"\n" + str(e),
-        exec_ctx
-      ))
-
-    _, error = run.run(fn, script)
+    result, error = run.run("<eval>", code)
     
     if error:
       return RTResult().failure(RTError(
         self.pos_start, self.pos_end,
-        f"Failed to finish executing script \"{fn}\"\n" +
+        f"Failed to execute eval\n" +
         error.as_string(),
         exec_ctx
       ))
 
-    return RTResult().success(Number.null)
-  execute_run.arg_names = ["fn"]
+    return RTResult().success(result.elements[0] if len(result.elements) == 1 else result)
+  execute_eval.arg_names = ["code"]
