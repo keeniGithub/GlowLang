@@ -13,7 +13,7 @@
   <a href="docs/Modules.md">Модули</a> ·
   <a href="docs/Architecture.md">Архитектура</a> ·
   <a href="https://github.com/keeniGithub/GlowLang/discussions">Discussions</a> ·
-  <a href="docs/Architecture.md">VS Code Extension</a>
+  <a href="https://github.com/keeniGithub/GlowLang-VSCode">VS Code Extension</a>
 </p>
 
 ---
