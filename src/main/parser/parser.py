@@ -11,7 +11,8 @@ from src.var.token import (
                   TT_LTE, TT_GTE,
     TT_COMMA, TT_ARROW,
     TT_NEWLINE,
-    TT_COLON
+    TT_COLON,
+    TT_DOT, TT_AT
 )
 
 from src.nodes.types.number import NumberNode
@@ -29,6 +30,8 @@ from src.nodes.types.list import ListNode
 from src.nodes.jump.breakN import BreakNode
 from src.nodes.jump.returnN import ReturnNode
 from src.nodes.jump.continueN import ContinueNode
+from src.nodes.imports.importN import ImportNode
+from src.nodes.imports.moduleaccess import ModuleAccessNode
 from src.error.message.invalidsyntax import InvalidSyntaxError
 from src.main.parser.result import ParseResult
 
@@ -423,6 +426,22 @@ class Parser:
         atom = res.register(self.atom())
         if res.error: return res
 
+        while self.current_tok.type == TT_DOT:
+            res.register_advancement()
+            self.advance()
+
+            if self.current_tok.type != TT_IDENTIFIER:
+                return res.failure(InvalidSyntaxError(
+                    self.current_tok.pos_start, self.current_tok.pos_end,
+                    "Expected identifier after '.'"
+                ))
+
+            attr_tok = self.current_tok
+            res.register_advancement()
+            self.advance()
+
+            atom = ModuleAccessNode(atom, attr_tok)
+
         if self.current_tok.type == TT_LPAREN:
             res.register_advancement()
             self.advance()
@@ -539,6 +558,50 @@ class Parser:
     def statement(self):
         res = ParseResult()
         pos_start = self.current_tok.pos_start.copy()
+
+        if self.current_tok.type == TT_AT:
+            res.register_advancement()
+            self.advance()
+
+            if not self.current_tok.matches(TT_KEYWORD, 'import'):
+                return res.failure(InvalidSyntaxError(
+                    self.current_tok.pos_start, self.current_tok.pos_end,
+                    "Expected 'import' after '@'"
+                ))
+
+            res.register_advancement()
+            self.advance()
+
+            if self.current_tok.type != TT_STRING:
+                return res.failure(InvalidSyntaxError(
+                    self.current_tok.pos_start, self.current_tok.pos_end,
+                    "Expected module name (string)"
+                ))
+
+            module_path_tok = self.current_tok
+            res.register_advancement()
+            self.advance()
+
+            if not self.current_tok.matches(TT_KEYWORD, 'as'):
+                return res.failure(InvalidSyntaxError(
+                    self.current_tok.pos_start, self.current_tok.pos_end,
+                    "Expected 'as' after module name"
+                ))
+
+            res.register_advancement()
+            self.advance()
+
+            if self.current_tok.type != TT_IDENTIFIER:
+                return res.failure(InvalidSyntaxError(
+                    self.current_tok.pos_start, self.current_tok.pos_end,
+                    "Expected identifier for module alias"
+                ))
+
+            alias_tok = self.current_tok
+            res.register_advancement()
+            self.advance()
+
+            return res.success(ImportNode(module_path_tok, alias_tok, pos_start, self.current_tok.pos_start.copy()))
 
         if self.current_tok.matches(TT_KEYWORD, 'return'):
             res.register_advancement()

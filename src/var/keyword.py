@@ -14,7 +14,9 @@ KEYWORDS = [
     "end",
     "return",
     "continue",
-    "break"
+    "break",
+    "import",
+    "as"
 ]
 
 FILE_FORMAT = [
