@@ -9,6 +9,7 @@ from src.run.context import Context
 from src.main.symboltable import SymbolTable
 from src.error.message.rt import RTError
 from src.var.keyword import FILE_FORMAT
+from src.stdlib.system import create_system_module
 from src.var.token import (
     TT_MUL, TT_DIV,
     TT_PLUS, TT_MINUS,
@@ -17,6 +18,10 @@ from src.var.token import (
     TT_EE, TT_NE, TT_LT, TT_GT,
                 TT_LTE, TT_GTE
 )
+
+BUILTIN_MODULES = {
+    "system": create_system_module,
+}
 
 class Interpreter:
     def visit(self, node, context):
@@ -255,14 +260,18 @@ class Interpreter:
         module_path = node.module_path_tok.value
         alias = node.alias_tok.value
 
-        # Resolve module file path relative to the current file
+        if module_path in BUILTIN_MODULES:
+            module_value = BUILTIN_MODULES[module_path]()
+            module_value.set_context(context).set_pos(node.pos_start, node.pos_end)
+            context.symbol_table.set(alias, module_value)
+            return res.success(Number.null)
+
         current_fn = node.pos_start.fn
         if current_fn and current_fn != "<stdin>":
             base_dir = os.path.dirname(os.path.abspath(current_fn))
         else:
             base_dir = os.getcwd()
 
-        # Try finding the module file with supported extensions
         module_file = None
         for ext in FILE_FORMAT:
             candidate = os.path.join(base_dir, module_path + ext)
@@ -308,7 +317,6 @@ class Interpreter:
                 context
             ))
 
-        # Execute the module in its own context
         module_context = Context(f"<module:{module_path}>")
         module_symbol_table = SymbolTable(context.symbol_table)
         module_context.symbol_table = module_symbol_table
@@ -316,7 +324,6 @@ class Interpreter:
         module_result = res.register(self.visit(ast.node, module_context))
         if res.should_return(): return res
 
-        # Create module value and store under alias
         module_value = Module(module_path, module_symbol_table).set_context(context).set_pos(node.pos_start, node.pos_end)
         context.symbol_table.set(alias, module_value)
 
@@ -325,7 +332,6 @@ class Interpreter:
     def visit_ModuleAccessNode(self, node, context):
         res = RTResult()
 
-        # Visit the left side (could be VarAccessNode or nested ModuleAccessNode)
         module_value = res.register(self.visit(node.module_node, context))
         if res.should_return(): return res
 
