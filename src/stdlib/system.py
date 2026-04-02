@@ -122,7 +122,6 @@ class SystemBuiltInFunction(BaseFunction):
 
 
 def create_system_module():
-    """Create and return a Module value with all system functions."""
     symbol_table = SymbolTable()
 
     funcs = ["exec", "env", "set_env", "platform", "username", "exit", "cwd"]

@@ -10,6 +10,10 @@ from src.main.symboltable import SymbolTable
 from src.error.message.rt import RTError
 from src.var.keyword import FILE_FORMAT
 from src.stdlib.system import create_system_module
+from src.stdlib.files import create_files_module
+from src.stdlib.paths import create_paths_module
+from src.stdlib.time import create_time_module
+from src.stdlib.math import create_math_module
 from src.var.token import (
     TT_MUL, TT_DIV,
     TT_PLUS, TT_MINUS,
@@ -21,6 +25,10 @@ from src.var.token import (
 
 BUILTIN_MODULES = {
     "system": create_system_module,
+    "files": create_files_module,
+    "paths": create_paths_module,
+    "time": create_time_module,
+    "math": create_math_module,
 }
 
 class Interpreter:
@@ -127,8 +135,10 @@ class Interpreter:
 
         if node.op_tok.type == TT_MINUS:
             number, error = number.multed_by(Number(-1))
-        elif node.op_tok.matches(TT_KEYWORD, "not"):
+        elif node.op_tok.matches(TT_KEYWORD, "isnt"):
             number, error = number.notted()
+        elif node.op_tok.matches(TT_KEYWORD, "is"):
+            number = Number(1 if number.is_true() else 0).set_context(number.context)
 
         if error:
             return res.failure(error)

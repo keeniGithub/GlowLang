@@ -10,8 +10,6 @@ global_symbol_table = SymbolTable()
 global_symbol_table.set("null", Number.null)
 global_symbol_table.set("true", Number.true)
 global_symbol_table.set("false", Number.false)
-global_symbol_table.set("pi", Number.math_PI)
-global_symbol_table.set("e", Number.math_E)
 
 BuiltInFunction.print = BuiltInFunction("print")
 BuiltInFunction.input = BuiltInFunction("input")

@@ -86,7 +86,7 @@ class Parser:
             if res.error:
                 return res.failure(InvalidSyntaxError(
                     self.current_tok.pos_start, self.current_tok.pos_end,
-                    "Expected ']', 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[' or 'not'"
+                    "Expected ']', 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[', 'is' or 'isnt'"
                 ))
 
             while self.current_tok.type == TT_COMMA:
@@ -455,7 +455,7 @@ class Parser:
                 if res.error:
                     return res.failure(InvalidSyntaxError(
                         self.current_tok.pos_start, self.current_tok.pos_end,
-                        "Expected ')', 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[' or 'not'"
+                        "Expected ')', 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[', 'is' or 'isnt'"
                     ))
 
                 while self.current_tok.type == TT_COMMA:
@@ -498,7 +498,8 @@ class Parser:
     def comp_expr(self):
         res = ParseResult()
 
-        if self.current_tok.matches(TT_KEYWORD, "not"):
+        if self.current_tok.matches(TT_KEYWORD, "is") or \
+           self.current_tok.matches(TT_KEYWORD, "isnt"):
             op_tok = self.current_tok
             res.register_advancement()
             self.advance()
@@ -512,7 +513,7 @@ class Parser:
         if res.error:
             return res.failure(InvalidSyntaxError(
 				self.current_tok.pos_start, self.current_tok.pos_end,
-				"Expected int, float, identifier, '+', '-', '(', '[', or 'not'"
+				"Expected int, float, identifier, '+', '-', '(', '[', 'is' or 'isnt'"
 			))
         
         return res.success(node)
@@ -626,7 +627,7 @@ class Parser:
         if res.error:
             return res.failure(InvalidSyntaxError(
                 self.current_tok.pos_start, self.current_tok.pos_end,
-                "Expected 'return', 'continue', 'break', 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[' or 'not'"
+                "Expected 'return', 'continue', 'break', 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[', 'is' or 'isnt'"
             ))
         
         return res.success(expr)
@@ -665,7 +666,7 @@ class Parser:
         if res.error: 
             return res.failure(InvalidSyntaxError(
                 self.current_tok.pos_start, self.current_tok.pos_end,
-                "Expected 'var', 'if', 'for', 'while', 'fun' int, float, identifier, '+', '-', '(', '[', 'not'"
+                "Expected 'var', 'if', 'for', 'while', 'func', int, float, identifier, '+', '-', '(', '[', 'is' or 'isnt'"
             ))
 
         return res.success(node)
