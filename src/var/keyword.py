@@ -2,7 +2,8 @@ KEYWORDS = [
     "var",
     "and",
     "or",
-    "not",
+    "is",
+    "isnt",
     "if",
     "elif",
     "else",
@@ -14,7 +15,9 @@ KEYWORDS = [
     "end",
     "return",
     "continue",
-    "break"
+    "break",
+    "import",
+    "as"
 ]
 
 FILE_FORMAT = [

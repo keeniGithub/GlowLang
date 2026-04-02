@@ -1,282 +1,61 @@
-![alt text](logo.png "GlowLang Logo")
-
-<h1 align="center">
-  <b>GlowLang</b>
-</h1>
-
-<h3 align="center">
-    Basic-ка подобный, интерпретируемый язык на Python
-</h3>
-
-<p align="center">
-    <a href="https://github.com/keeniGithub/GlowLang/discussions">Discussions</a>
+﻿<p align="center">
+  <img src="logo.png" alt="GlowLang Logo" width="400">
 </p>
 
-<br>
+<h1 align="center">GlowLang</h1>
 
-<h1 align="center">
-  Использования
-</h1>
+<p align="center">
+  Интерпретируемый язык программирования на Python
+</p>
 
-> Для использования требуется устанровленный [Python](https://www.python.org/downloads/)
+<p align="center">
+  <a href="docs/Documentation.md">Документация</a> ·
+  <a href="docs/Modules.md">Модули</a> ·
+  <a href="docs/Architecture.md">Архитектура</a> ·
+  <a href="https://github.com/keeniGithub/GlowLang/discussions">Discussions</a> ·
+  <a href="https://github.com/keeniGithub/GlowLang-VSCode">VS Code Extension</a>
+</p>
 
-> Рекомендуемая версии >= 3.11
+---
 
-### Установка
+## Quick Start
 
-Скопируйте данный репозиторий в нужную вам директорию и создайте в ней файл с расширением `.gl`
+> Требуется [Python](https://www.python.org/downloads/) >= 3.11
 
-```basic
+```bash
 git clone https://github.com/keeniGithub/GlowLang.git
+cd GlowLang
+python shell.py
 ```
 
-### Запуск
+Запуск файла:
 
-Для запуска вы можете использовать интерактивную консоль, запустив файл `shell.bat` или `shell.py` и выполнять код в ней
-
-**Пример:**
-
-```basic
-GlowShell >>> print("hello world!")
-hello world!
-GlowShell >>>
+```
+GlowShell >>> run example.gl
 ```
 
-#### Или
+## Пример
 
-В этой же консоли вызвать функцию `run("filename.gl")`, передава в нее названия к файлу (учитывайте, что нужно указывать полный путь)
+<!-- js - потому что он нормалее всего подсвечивает синтаксис глоу ланга -->
 
-**Пример:**
-
-```basic
-GlowShell >>> run("example.gl")
->>> 5
-120
-GlowShell >>>
-```
-
-<h1 align="center">
-  Документация
-</h1>
-
-<h2 align="center">
-  Переменные
-</h2>
-
-Для создания перменных используеться ключевое слово `var`
-
-Доступны типы данных:
-
-- Целые числа
-- Числа с плавующей точкой
-- Строки
-- Массивы (листы)
-
-Так же можно использовать математические операторы
-
-- `+` Плюс
-- `-` Минус
-- `*` Умножения
-- `/` Деления
-- `^` Степень
-
-**Пример:**
-
-```basic
-var a = 1
-var b = 25.07
-var c = "Hello, Glow!"
-var d = [1, 2, 3, "Four"]
-var e = (2 + 2) * 2
-```
-
-Так же, в языке присутствует уже встроенные числовые значения
-
-`null` - 0
-
-`false` - 0
-
-`true` - 1
-
-`pi` - 3.141592653589793
-
-`e` - 2.718281828459045
-
-<h2 align="center">
-  Циклы
-</h2>
-
-Glow использует конструкцию to then end как в Basic _(правда с последней версии вместо 'then' теперь ':')_
-
-## Цикл For
-
-**Пример:**
-
-```basic
-for i = 0 to 5 :
-    print(i)
-end
-```
-
-Вывод:
-
-```basic
-0
-1
-2
-3
-4
-```
-
-## Цикл While
-
-**Пример:**
-
-```basic
-var i = 0
-
-while i < 5 :
-    var i = i+1
-    print(i)
-end
-```
-
-Вывод:
-
-```basic
-1
-2
-3
-4
-5
-```
-
-<h2 align="center">
-  Условия
-</h2>
-
-Как в любом языке, тут есть условия if, elif, else
-
-Для них используються операторы сравнения:
-
-- `>` Больше
-- `>=` Больше или равно
-- `<` Меньше
-- `<=` меньше или равно
-- `==` Равенства
-- `!=` Неравенства
-
-И логические операторы:
-
-- `and` И
-- `or` Или
-- `not` Не
-
-**Пример:**
-
-```basic
-var i = 101
-
-if i == 100 :
-    print("i is 100")
-elif i == 101 :
-    print("i is 101")
-else
-    print("i not 100 and not 101")
-end
-```
-
-Вывод:
-
-```basic
-i is 101
-```
-
-<h2 align="center">
-  Функции
-</h2>
-
-Функции создаються при помощи ключевого слова `func`
-В круглых скобках вы передаете параметры, а аргументы при вызове (как вы любом другом языке)
-
-**Пример:**
-
-```basic
-// Пример из example.gl
-
+```js
 func factorial(n)
-    var fctrl = 1
-    while n > 1 :
-        var fctrl = fctrl*n
-        var n = n-1
-    end
-
-    return fctrl
+  if n <= 1: return 1
+  return n * factorial(n - 1)
 end
 
-var n = input_int()
-
-print(factorial(n))
+// Факториал от 1 до 6
+for i = 1 to 6:
+  print(factorial(i))
+end
 ```
 
-Вывод:
+```js
+@import "system" as sys
 
-```basic
->>> 5
-120
-```
+func greet(name)
+  print("Hello, " + name + "!")
+end
 
-## Стрелочные функции
-
-Стрелочные функции в Glow немного схожи с их аналогом в JavaScript или lambda в Python и Ruby, и нужны чтобы не писать много строк кода для простых действий
-
-**Пример:**
-
-```basic
-func sum(a, b) -> a+b
-print(sum(2, 2))
-```
-
-Вывод:
-
-```basic
-4
-```
-
-<h2 align="center">
-  Встроенные функции
-</h2>
-
-- `print` - Выводит текст в консоль
-- `input` - Принимает значения
-- `input_int` - Принимает целые числа
-- `is_number` - Является ли передаваемый аргумент числом
-- `is_string` - Является ли передаваемый аргумент строкой
-- `is_list` - Является ли передаваемый аргумент списком
-- `is_function` - Является ли передаваемый аргумент функцией
-- `append` - Добавляет новый элемент в конец списка
-- `extend` - Объеденяет 2 списка
-- `pop` - Удаляет элемент по указаному индексу
-- `len` - Считает кол-во элемнтов в списке
-- `clear` или `cls` - Очищает консоль
-- `run` - Запускает скрипт
-
-<h2 align="center">
-  Операторы перехода
-</h2>
-
-Операторы перехода используются для изменения потока выполнения программы
-
-- `break` - Прерывает выполнение текущего цикла
-- `continue` - Завершает текущую итерацию цикла и переходит к следующей
-- `return` - Возравщает указанное слово
-
-<h2 align="center">
-  Коментарии
-</h2>
-
-Для коментариев используеться `//`
-
-```
-// Это коментарий
+greet(sys.username())
 ```

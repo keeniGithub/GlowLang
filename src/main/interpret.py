@@ -1,9 +1,19 @@
+import os
 import src.values.function.function as Function
 from src.values.types.number import Number
 from src.values.types.string import String
 from src.values.types.list import List
+from src.values.types.module import Module
 from src.run.runtime import RTResult
+from src.run.context import Context
+from src.main.symboltable import SymbolTable
 from src.error.message.rt import RTError
+from src.var.keyword import FILE_FORMAT
+from src.stdlib.system import create_system_module
+from src.stdlib.files import create_files_module
+from src.stdlib.paths import create_paths_module
+from src.stdlib.time import create_time_module
+from src.stdlib.math import create_math_module
 from src.var.token import (
     TT_MUL, TT_DIV,
     TT_PLUS, TT_MINUS,
@@ -12,6 +22,14 @@ from src.var.token import (
     TT_EE, TT_NE, TT_LT, TT_GT,
                 TT_LTE, TT_GTE
 )
+
+BUILTIN_MODULES = {
+    "system": create_system_module,
+    "files": create_files_module,
+    "paths": create_paths_module,
+    "time": create_time_module,
+    "math": create_math_module,
+}
 
 class Interpreter:
     def visit(self, node, context):
@@ -117,8 +135,10 @@ class Interpreter:
 
         if node.op_tok.type == TT_MINUS:
             number, error = number.multed_by(Number(-1))
-        elif node.op_tok.matches(TT_KEYWORD, "not"):
+        elif node.op_tok.matches(TT_KEYWORD, "isnt"):
             number, error = number.notted()
+        elif node.op_tok.matches(TT_KEYWORD, "is"):
+            number = Number(1 if number.is_true() else 0).set_context(number.context)
 
         if error:
             return res.failure(error)
@@ -245,6 +265,101 @@ class Interpreter:
         return_value = return_value.copy().set_pos(node.pos_start, node.pos_end).set_context(context)
         return res.success(return_value)
     
+    def visit_ImportNode(self, node, context):
+        res = RTResult()
+        module_path = node.module_path_tok.value
+        alias = node.alias_tok.value
+
+        if module_path in BUILTIN_MODULES:
+            module_value = BUILTIN_MODULES[module_path]()
+            module_value.set_context(context).set_pos(node.pos_start, node.pos_end)
+            context.symbol_table.set(alias, module_value)
+            return res.success(Number.null)
+
+        current_fn = node.pos_start.fn
+        if current_fn and current_fn != "<stdin>":
+            base_dir = os.path.dirname(os.path.abspath(current_fn))
+        else:
+            base_dir = os.getcwd()
+
+        module_file = None
+        for ext in FILE_FORMAT:
+            candidate = os.path.join(base_dir, module_path + ext)
+            if os.path.isfile(candidate):
+                module_file = candidate
+                break
+
+        if module_file is None:
+            return res.failure(RTError(
+                node.pos_start, node.pos_end,
+                f"Module '{module_path}' not found",
+                context
+            ))
+
+        try:
+            with open(module_file, "r") as f:
+                script = f.read()
+        except Exception as e:
+            return res.failure(RTError(
+                node.pos_start, node.pos_end,
+                f"Failed to load module \"{module_path}\"\n" + str(e),
+                context
+            ))
+
+        from src.main.lexer import Lexer
+        from src.main.parser.parser import Parser
+
+        lexer = Lexer(module_file, script)
+        tokens, error = lexer.make_tokens()
+        if error:
+            return res.failure(RTError(
+                node.pos_start, node.pos_end,
+                f"Error in module '{module_path}':\n" + error.as_string(),
+                context
+            ))
+
+        parser = Parser(tokens)
+        ast = parser.parse()
+        if ast.error:
+            return res.failure(RTError(
+                node.pos_start, node.pos_end,
+                f"Error in module '{module_path}':\n" + ast.error.as_string(),
+                context
+            ))
+
+        module_context = Context(f"<module:{module_path}>")
+        module_symbol_table = SymbolTable(context.symbol_table)
+        module_context.symbol_table = module_symbol_table
+
+        module_result = res.register(self.visit(ast.node, module_context))
+        if res.should_return(): return res
+
+        module_value = Module(module_path, module_symbol_table).set_context(context).set_pos(node.pos_start, node.pos_end)
+        context.symbol_table.set(alias, module_value)
+
+        return res.success(Number.null)
+
+    def visit_ModuleAccessNode(self, node, context):
+        res = RTResult()
+
+        module_value = res.register(self.visit(node.module_node, context))
+        if res.should_return(): return res
+
+        if not isinstance(module_value, Module):
+            return res.failure(RTError(
+                node.pos_start, node.pos_end,
+                "Cannot access member of non-module value",
+                context
+            ))
+
+        attr_name = node.attribute_tok.value
+        value, error = module_value.get_member(attr_name)
+        if error:
+            return res.failure(error)
+
+        value = value.copy().set_pos(node.pos_start, node.pos_end).set_context(context)
+        return res.success(value)
+
     def visit_ReturnNode(self, node, context):
         res = RTResult()
 
