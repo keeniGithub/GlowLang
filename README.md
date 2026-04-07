@@ -16,6 +16,10 @@
   <a href="https://github.com/keeniGithub/GlowLang-VSCode">VS Code Extension</a>
 </p>
 
+
+> [!WARNING]  
+> Проект теперь разрабатывется под форком [Omi Lang](https://github.com/omilang/omi) 
+
 ---
 
 ## Quick Start
